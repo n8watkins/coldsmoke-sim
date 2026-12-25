@@ -1,9 +1,12 @@
 // The few words on the screen: what people say to you, which keys do what the first time you need them, and how your run went.
 // Nothing here counts down, points at anything or asks you to choose.
+// The same lettering as Coldsmoke's signs. It arrives when it arrives; until then, or offline, the system's own will do.
+const LETTERS = 'https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,800&family=Overpass:wght@600..700&display=swap';
 const el = (cls, parent) => { const e = document.createElement('div'); e.className = cls; parent.append(e); return e; };
 
 export class Words {
   constructor(root) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: LETTERS }));
     this.root = root; this.told = new Set(); this.queue = [];
     this.trick = el('trick', root); this.run = el('run', root); this.line = el('line', root); this.hint = el('hint', root); this.card = el('card', root); this.card.hidden = true;
     this.card.innerHTML = `<table><tr><th colspan="2">On foot</th></tr><tr><td>Walk</td><td>W A S D or arrows</td></tr><tr><td>Hurry</td><td>Shift</td></tr><tr><td>Look around</td><td>Mouse (click first)</td></tr><tr><td>Board on, board off</td><td>E</td></tr>
