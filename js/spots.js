@@ -6,5 +6,5 @@ export const START = ({ plan }) => { const d = plan.marks.finish + 118; return {
 // Errands for computers. [metres away from the lift, metres to the right looking down] is how a station is laid out.
 export function ways(world, { lift }) {
   const base = lift.stations.find((s) => s.o < 0), top = lift.stations.find((s) => s.o > 0);
-  return { loop: [{ to: base.at(15, 4.4) }, { to: base.at(4, 4.6) }, { to: base.at(-1.2, 2.6), near: 0.3 }, { lift: true }, { to: top.at(-12, 9) }, { strap: true }, { ride: true }] };
+  return { loop: [{ to: base.at(15, 4.4) }, { to: base.at(4, 4.6) }, { to: base.at(-1.2, 2.6), near: 0.3 }, { lift: true }, { to: top.at(6, 2.8) }, { to: top.at(6, -5.5) }, { to: top.at(-8, -17) }, { strap: true }, { ride: true }] };
 }

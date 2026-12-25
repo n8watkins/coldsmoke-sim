@@ -42,11 +42,18 @@ test('the whole loop: walk to the lift, up, strap in, down, walk on', () => {
   const order = log.map(([a]) => a).filter((a) => a !== 'hop'); assert.deepEqual(order.slice(0, 7), ['sit', 'walk', 'strap', 'set', 'ride', 'unstrap', 'walk'], story);
   assert.ok(seat > 5, `the chair only got ${seat.toFixed(1)} m over the snow`);
   assert.ok(deep < 0.35, `sank ${deep.toFixed(2)} m into the snow`);
-  assert.ok(wild < 0.6, `moved ${wild.toFixed(2)} m in one frame on foot or on the lift`);
+  assert.ok(wild < 0.3, `moved ${wild.toFixed(2)} m in one frame on foot or on the lift`);
   const [run] = day.runs; assert.equal(day.runs.length, 1); assert.ok(run.finished && run.time > 40 && run.time < 240 && run.points >= 0, JSON.stringify(run));
   assert.ok(Math.abs(run.from - world.plan.lift.d0) < 60 && run.to > f, `rode from ${run.from} to ${run.to}`);
   assert.deepEqual(RIDE, before, 'the ride numbers were put back');
   console.log(`  ${story}\n  run: ${run.time.toFixed(1)} s, ${run.points} points, ${run.hits.length} crashes`);
+});
+
+test('the chair picks you up whenever you step in, and puts you down on your feet', () => {
+  for (const wait of [0, 0.7, 1.4, 2.1, 2.8]) for (const b of [2.0, 2.6, 3.4]) {
+    const day = new Day(world, loop), base = day.lift.stations.find((s) => s.o < 0); day.time = 100 + wait; const [x, z] = base.at(-1.2, b), me = someone(day, null, { x, z, heading: 0 });
+    const t = until(day, () => me.doing === 'sit', 10); assert.ok(t < 5, `stood at ${b} for ${t.toFixed(1)} s after ${wait}`);
+  }
 });
 
 test('nobody walks into a building, a tree or a tower', () => {

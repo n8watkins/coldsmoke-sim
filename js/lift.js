@@ -63,22 +63,22 @@ export class Lift {
       const c = this.chair(i, t);
       if (c.s < this.base - this.turn * 0.2 || c.s > this.base + 7) continue;
       const dx = p[0] - c.x, dz = p[2] - c.z, cs = Math.cos(c.yaw), sn = Math.sin(c.yaw), side = dx * cs - dz * sn, ahead = -(dx * sn + dz * cs);
-      if (Math.abs(side) > 1.25 || ahead < -0.3 || ahead > 0.7) continue;
-      let best = -1, near = 9;
-      for (let k = 0; k < SEATS; k++) { const d = Math.abs(side - (-0.78 + k * 0.52)); if (d < near && !this.taken.has(i + ':' + k)) { near = d; best = k; } }
+      if (Math.abs(side) > 1.25 || ahead < -0.3 || ahead > 0.95) continue; // shove() keeps people 0.75 ahead
+      let best = -1, near = 99;
+      for (let k = 0; k < SEATS; k++) { const d = Math.abs(side - (-0.78 + k * 0.52)) + (this.stranger(i, k, c.lap) < 0 ? 0 : 9); if (d < near && !this.taken.has(i + ':' + k)) { near = d; best = k; } } // a free seat, if there is one
       if (best >= 0) return { chair: i, seat: best };
     }
     return null;
   }
-  // Chairs coming through a station push whoever is in the way out of it. Changes p.
-  shove(p, t, r = 0.3) {
+  // Chairs coming through a station push whoever is in the way out of it, by `most` metres at a time. Changes p.
+  shove(p, t, most, r = 0.3) {
     for (let i = 0; i < this.count; i++) {
       const c = this.chair(i, t);
-      if (c.high > 5 || Math.abs(p[0] - c.x) > 2 || Math.abs(p[2] - c.z) > 2) continue;
+      if (Math.abs(c.y - p[1] - 4) > 2.5 || Math.abs(p[0] - c.x) > 2 || Math.abs(p[2] - c.z) > 2) continue;
       const cs = Math.cos(c.yaw), sn = Math.sin(c.yaw), dx = p[0] - c.x, dz = p[2] - c.z, side = dx * cs - dz * sn, ahead = -(dx * sn + dz * cs), w = 1.1 + r, l = 0.45 + r;
       if (Math.abs(side) >= w || Math.abs(ahead) >= l) continue;
-      const a = l - Math.abs(ahead), b = w - Math.abs(side);
-      if (a < b) { const k = a * Math.sign(ahead || 1); p[0] -= sn * k; p[2] -= cs * k; } else { const k = b * Math.sign(side || 1); p[0] += cs * k; p[2] -= sn * k; }
+      const a = l - Math.abs(ahead), b = w - Math.abs(side), m = Math.min(a, b, most);
+      if (a < b) { const k = m * Math.sign(ahead || 1); p[0] -= sn * k; p[2] -= cs * k; } else { const k = m * Math.sign(side || 1); p[0] += cs * k; p[2] -= sn * k; }
     }
   }
   take(who, chair, seat) { this.taken.set(chair + ':' + seat, who); }

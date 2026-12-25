@@ -46,8 +46,12 @@ export class Look {
     const own = sitting && this.far === 0, side = own ? 0 : 0.42, hx = this.at[0] + cy * side, hy = this.at[1] + (sitting ? 1.62 : HEAD) + 0.12, hz = this.at[2] + sy * side, dir = [sy * cp, sp, -cy * cp];
     // Pull in when a wall is in the way, and never go under the snow.
     let far = want; for (let i = 1; i <= 8; i++) { const d = (want + 0.3) * i / 8; if (place.indoors(hx - dir[0] * d, hy - dir[1] * d, hz - dir[2] * d)) { far = Math.max(0.6, (want + 0.3) * (i - 1) / 8); break; } }
+    if (!sitting) { // a chair coming round behind you would fill the whole view
+      const { lift } = this.day, t = this.day.time, s = lift.stations.find((q) => Math.abs(P[0] - q.x) < 14 && Math.abs(P[2] - q.z) < 14);
+      if (s) for (let i = 0; i < lift.count; i++) { const c = lift.chair(i, t); if (Math.abs(c.y - P[1] - 4) < 2.5 && Math.abs(c.x - hx) < 5 && Math.abs(c.z - hz) < 5) { const dx = hx - c.x, dz = hz - c.z, a = dx * dir[0] + dz * dir[2]; if (a > 0 && a < want + 1.2 && Math.hypot(dx - dir[0] * a, dz - dir[2] * a) < 1.6) far = Math.min(far, Math.max(0.9, a - 0.9)); } }
+    }
     this.back = this.first ? far : damp(this.back, far, far < this.back ? 12 : 3, dt);
-    const x = hx - dir[0] * this.back, z = hz - dir[2] * this.back; let y = hy - dir[1] * this.back + (sitting && !own ? 0.35 : 0); const low = place.groundAt(x, z) + 0.45; this.lift = this.first ? Math.max(0, low - y) : damp(this.lift ?? 0, Math.max(0, low - y), 10, dt); y = Math.max(y + this.lift, low - 0.2);
+    const x = hx - dir[0] * this.back, z = hz - dir[2] * this.back; let y = hy - dir[1] * this.back + (sitting && !own ? 0.6 : 0); const low = place.groundAt(x, z) + 0.45; this.lift = this.first ? Math.max(0, low - y) : damp(this.lift ?? 0, Math.max(0, low - y), 10, dt); y = Math.max(y + this.lift, low - 0.2);
     o.pos[0] = x; o.pos[1] = y; o.pos[2] = z; o.dir = dir; o.up[0] = -sy * sp; o.up[1] = cp; o.up[2] = cy * sp; o.fov = (sitting ? 62 : 58) * DEG;
     return o;
   }

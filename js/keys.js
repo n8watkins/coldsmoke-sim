@@ -12,6 +12,7 @@ export class Keys {
     canvas.addEventListener('pointerdown', (e) => { canvas.focus({ preventScroll: true }); if (e.pointerType === 'touch') return this.touch(e, 'down'); this.drag = true; if (!this.locked) this.lock(); });
     addEventListener('pointerup', (e) => { this.drag = false; if (e.pointerType === 'touch') this.touch(e, 'up'); }); addEventListener('pointercancel', (e) => { this.drag = false; this.touch(e, 'up'); });
     addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return this.touch(e, 'move'); if (this.locked || this.drag) this.look(e.movementX, e.movementY); });
+    canvas.addEventListener('click', () => { if (!this.locked && this.input.device !== 'touch') this.lock(); }); // some browsers only allow it here
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     this.root = root; if (this.input.device === 'touch') this.buttons(); this.input.onDevice = (d) => { if (d === 'touch') this.buttons(); };
   }

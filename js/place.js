@@ -37,6 +37,9 @@ export class Place {
     for (const d of L.towers) this.rounds.push([L.at(d), -d, 0.62]);
     const f = this.finish = plan.marks.finish, cx = (d) => plan.at(plan.cx, d);
     for (const s of [-1, 1]) { this.rounds.push([cx(f) + s * 12.8, -f, 1.0]); for (const a of [-1.25, 1.25]) this.rounds.push([cx(f - 0.5) - 16.2 + a, -(f - 0.5), 0.2]); }
+    for (const [u, o, turn] of [[25.5, 6, 0], [-26, 14, 1], [26.5, 24, 0], [-27, 32, 1]]) { // the counters in the tents
+      const a = turn ? -Math.PI / 2 + 0.2 : Math.PI / 2 - 0.15, x = cx(f + o) + u + 1.05 * Math.sin(a), z = -(f + o) + 1.05 * Math.cos(a); box(x, z, 3.0, 0.8, a, world.terrainAt(x, z) + 1);
+    }
     this.nets = [];
     for (const s of [-1, 1]) { let was = null; for (let o = -46; o <= 93; o += 3.475) { const p = [cx(f + o) + s * pen(o), -(f + o)]; if (was) this.nets.push([...was, ...p]); was = p; } this.nets.push([...was, cx(f + 94), -(f + 94)]); }
   }

@@ -16,7 +16,7 @@
 import { Ride } from './ride.js';
 import { clamp, damp, lerp, norm, qbasis, qslerp, sat, smooth, wrapPi } from '../coldsmoke/js/math.js';
 
-export const WALK = 2.5, RUN = 5.2;     // m/s
+export const WALK = 2.2, RUN = 5.2;     // m/s
 const STRAP = 1.9, UNSTRAP = 1.3;       // seconds
 const STEEP = 1.5;                      // metres up or down per metre along that nobody walks
 const NOTHING = { go: [0, 0], run: false, use: false, steer: 0, pitch: 0, jump: false, grab: null, boost: false, look: null };
@@ -55,7 +55,7 @@ export class Person {
   _walk(want, dt, day) {
     const { place, lift } = day, { pos, vel, walkR: { foot } } = this;
     let [gx, gz] = want.go; const l = Math.hypot(gx, gz); if (l > 1) { gx /= l; gz /= l; }
-    if (this.shoved > 0) { this.shoved -= dt; if (l < 0.2) { gx = Math.sin(this.heading) * 0.8; gz = -Math.cos(this.heading) * 0.8; } } // off the chair and out of the way of the next one
+    if (this.shoved > 0) { this.shoved = l < 0.2 ? this.shoved - dt : 0; if (l < 0.2) { gx = Math.sin(this.heading) * 0.8; gz = -Math.cos(this.heading) * 0.8; } } // off the chair and out of the way of the next one
     const top = want.run ? RUN : WALK, k = 1 - Math.exp(-(l > 0.05 ? 7 : 11) * dt);
     vel[0] += (gx * top - vel[0]) * k; vel[1] += (gz * top - vel[1]) * k;
     this.move(dt, place);
@@ -64,7 +64,7 @@ export class Person {
     if (near) {
       const got = near.o < 0 && !this.shoved && lift.scoop(pos, day.time);
       if (got) { this.sat = got; lift.take(this, got.chair, got.seat); this.is('sit'); return; }
-      lift.shove(pos, day.time);
+      lift.shove(pos, day.time, 2.5 * dt);
     }
     if (want.use) { if (this.canStrap(day)) this.strapIn(day); else this.bus.emit('nope', { who: this, why: this.pos[2] < -(day.world.plan.marks.finish - 25) ? 'flat' : 'floor' }); }
   }
@@ -106,8 +106,8 @@ export class Person {
     this.high = a.high;
     const up = a.s > lift.off && a.s < lift.top + 3;
     if (up || (want.use && a.high < 1.7)) { // up you get: on your feet, and on out of the way
-      lift.leave(this.sat.chair, this.sat.seat); this.sat = null; this.shoved = up ? 2.6 : 1.2; this.vel = [Math.sin(this.heading) * 1.5, -Math.cos(this.heading) * 1.5];
-      if (up) this.heading = wrapPi(this.heading + 0.5); this.is('walk'); this.bus.emit(up ? 'top' : 'off', { who: this });
+      lift.leave(this.sat.chair, this.sat.seat); this.sat = null; this.shoved = up ? 4.6 : 1.2; this.vel = [Math.sin(this.heading) * 1.5, -Math.cos(this.heading) * 1.5];
+      if (up) this.heading = wrapPi(this.heading - 0.12); this.is('walk'); this.bus.emit(up ? 'top' : 'off', { who: this });
     }
   }
 
@@ -145,7 +145,7 @@ export class Person {
   _unstrap(want, dt, { place }) {
     const { pos, vel, walkR: R } = this, k = Math.min(this.t / UNSTRAP, 1), stop = Math.exp(-6 * dt);
     vel[0] *= stop; vel[1] *= stop; pos[0] += vel[0] * dt; pos[2] += vel[1] * dt; place.clear(pos); pos[1] = damp(pos[1], place.groundAt(pos[0], pos[2]), 18, dt);
-    R.foot.strap = 1 - k; R.q = qslerp(this.fromQ, facing(this.heading), smooth(0.35, 0.9, k));
+    R.foot.strap = 1 - k; R.q = qslerp(this.fromQ, facing(this.heading), smooth(0.72, 1, k)); // upright once the board is off the snow
     if (k >= 1) this.is('walk');
   }
 
@@ -162,4 +162,4 @@ export class Person {
   }
 }
 // Metres covered by a left and a right step together.
-export const stride = (v) => 0.75 + 0.42 * Math.min(v, RUN);
+export const stride = (v) => 0.67 + 0.4 * Math.min(v, RUN);

@@ -4,6 +4,7 @@
 // It builds on Coldsmoke's Pose (js/pose.js there): the way hips, chest, arms and head follow from a few numbers is all Coldsmoke's.
 // While someone is riding it steps aside completely. On foot, R.foot (see person.js) says what to do.
 import { Pose, JOINT } from '../coldsmoke/js/pose.js';
+import { stride } from './person.js';
 import { TAU, add, clamp, damp, lerp, mix3, norm, qaxis, qbasis, qmul, qrot, qslerp, sat, smooth } from '../coldsmoke/js/math.js';
 
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], { sin, cos, max, PI } = Math;
@@ -59,7 +60,7 @@ export class Body extends Pose {
   }
   // One foot through one stride: 0 to `down` on the snow going back under the body, then lifted and swung ahead.
   tread(s, p, f, g, h) {
-    const down = lerp(0.62, 0.42, h), len = 0.5 * down * (0.75 + 0.42 * f.pace), a = JOINT.ankle; let z, lift = 0, tip;
+    const down = lerp(0.54, 0.28, h), len = 0.5 * down * stride(f.pace), a = JOINT.ankle; let z, lift = 0, tip;
     if (p < down) { const k = p / down; z = len * (1 - 2 * k); tip = -0.22 * (1 - smooth(0, 0.18, k)) + 0.55 * smooth(0.68, 1, k); }
     else { const k = (p - down) / (1 - down), e = smooth(0, 1, k); z = len * (2 * e - 1); lift = (0.085 + 0.13 * h) * sin(PI * Math.pow(k, 0.8)); tip = lerp(0.55 + 0.35 * h, -0.22, smooth(0.1, 0.9, k)); }
     z *= g; lift *= g; tip *= g;

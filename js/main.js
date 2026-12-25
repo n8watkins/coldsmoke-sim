@@ -79,7 +79,7 @@ class Sim {
       if (doing === 'ride') { words.hush(words.hint); setTimeout(() => { if (me.doing === 'ride') words.tell('ride', `${key('A D')} to steer, ${key('W')} to tuck, ${key('S')} to brake. Hold ${key('Space')} and let go to jump`, 9); }, 1500); }
       if (doing === 'hop') steps.foot(4);
     });
-    bus.on('top', () => { this.sinceTop = day.time; words.say('Lift operator', 'Stand up, stand up! There you go. Have a good one.'); });
+    bus.on('top', () => { this.sinceTop = day.time; words.say('Lift operator', 'Stand up, stand up! There you go. The run\'s round to your right.', 6); });
     bus.on('nope', ({ why }) => words.say('', why === 'flat' ? 'Too flat to ride here.' : 'Not on the platform. Get out on the snow first.', 2.6));
     bus.on('trick', (e) => { if (me.doing === 'ride') words.did(e.name, e.points); });
     bus.on('run', (r) => { if (!r.finished && r.time > 6) words.rode(r); });
