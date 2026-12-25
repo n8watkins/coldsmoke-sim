@@ -1,0 +1,3 @@
+[submodule "coldsmoke"]
+	path = coldsmoke
+	url = https://github.com/n8watkins/coldsmoke.git
